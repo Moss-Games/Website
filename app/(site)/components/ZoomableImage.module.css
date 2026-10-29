@@ -1,0 +1,16 @@
+.button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  appearance: none;
+  text-align: inherit;
+  color: inherit;
+}
+
+.button:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}

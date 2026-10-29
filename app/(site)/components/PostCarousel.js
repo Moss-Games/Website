@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { isGifUrl } from "@/lib/isGifUrl";
+import Lightbox from "./Lightbox";
 import styles from "./PostCarousel.module.css";
 
 const AUTOPLAY_MS = 5000;
@@ -19,16 +20,21 @@ const AUTOPLAY_MS = 5000;
 // index change (that's what makes the transition a smooth slide instead
 // of an instant cut). Every slide fills the same fixed-aspect-ratio
 // viewport via object-fit:cover, so the height never jumps between slides
-// of differing source aspect ratios mid-transition.
+// of differing source aspect ratios mid-transition. Clicking a slide opens
+// the shared full-screen, zoomable Lightbox (Lightbox.js) on that image.
 export default function PostCarousel({
   images,
   caption,
+  sizeStyle,
+  enlargeLabel = "Enlarge image",
+  closeLabel = "Close",
   prevLabel = "Previous image",
   nextLabel = "Next image",
   goToImageLabel = "Go to image",
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState(null);
   const touchStartX = useRef(null);
 
   const showPrev = useCallback(() => {
@@ -36,6 +42,14 @@ export default function PostCarousel({
   }, [images.length]);
   const showNext = useCallback(() => {
     setIndex((current) => (current + 1) % images.length);
+  }, [images.length]);
+
+  const closeZoom = useCallback(() => setZoomIndex(null), []);
+  const zoomPrev = useCallback(() => {
+    setZoomIndex((current) => (current === null ? current : (current - 1 + images.length) % images.length));
+  }, [images.length]);
+  const zoomNext = useCallback(() => {
+    setZoomIndex((current) => (current === null ? current : (current + 1) % images.length));
   }, [images.length]);
 
   // Paused on hover/focus (mouse) and while a touch drag is in progress
@@ -65,6 +79,7 @@ export default function PostCarousel({
   return (
     <figure
       className={styles.wrap}
+      style={sizeStyle}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -78,6 +93,13 @@ export default function PostCarousel({
         >
           {images.map((image, i) => (
             <div key={image.src} className={styles.slide} style={{ width: `${100 / images.length}%` }}>
+              <button
+                type="button"
+                className={styles.zoomButton}
+                onClick={() => setZoomIndex(i)}
+                aria-label={`${enlargeLabel} ${i + 1}`}
+                tabIndex={i === index ? 0 : -1}
+              />
               <Image
                 className={styles.image}
                 src={image.src}
@@ -118,6 +140,19 @@ export default function PostCarousel({
       )}
 
       {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+
+      <Lightbox
+        images={images.map((image) => image.fullSrc || image.src)}
+        alts={images.map((image) => image.alt)}
+        openIndex={zoomIndex}
+        onClose={closeZoom}
+        onPrev={zoomPrev}
+        onNext={zoomNext}
+        altPrefix={enlargeLabel}
+        closeLabel={closeLabel}
+        prevLabel={prevLabel}
+        nextLabel={nextLabel}
+      />
     </figure>
   );
 }

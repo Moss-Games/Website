@@ -5,12 +5,14 @@ import { PortableText } from "@portabletext/react";
 import { getNewsPost, firstSentence } from "@/lib/news";
 import { imageUrl } from "@/sanity/lib/image";
 import { isGifUrl } from "@/lib/isGifUrl";
+import { imageSizeStyle } from "@/lib/imageSize";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 import { translateGame, translatePostSummary, getPostTranslation } from "@/lib/i18n/content-utils";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import GameCard from "../../components/GameCard";
 import PostCarousel from "../../components/PostCarousel";
 import PostMosaic from "../../components/PostMosaic";
+import ZoomableImage from "../../components/ZoomableImage";
 import TranslatedRichText from "../../components/TranslatedRichText";
 import styles from "./page.module.css";
 
@@ -34,7 +36,7 @@ function resolveImages(images, width) {
     .map((image) => {
       const src = imageUrl(image, { width });
       if (!src) return null;
-      return { ...imageDimensions(image), src, alt: image.alt || "" };
+      return { ...imageDimensions(image), src, fullSrc: imageUrl(image, { width: 2400 }), alt: image.alt || "" };
     })
     .filter(Boolean);
 }
@@ -53,15 +55,17 @@ function createBodyComponents(t) {
         if (!src) return null;
         const { width, height } = imageDimensions(value);
         return (
-          <figure className={styles.bodyImageWrap}>
-            <Image
+          <figure className={styles.bodyImageWrap} style={imageSizeStyle(value.size)}>
+            <ZoomableImage
               className={styles.bodyImage}
               src={src}
-              unoptimized={isGifUrl(src)}
+              fullSrc={imageUrl(value, { width: 2400 })}
               alt={value.alt || ""}
               width={width}
               height={height}
               sizes="(min-width: 42rem) 42rem, 100vw"
+              enlargeLabel={t("common.enlargeImage")}
+              closeLabel={t("common.close")}
             />
             {value.caption && <figcaption className={styles.bodyImageCaption}>{value.caption}</figcaption>}
           </figure>
@@ -74,6 +78,9 @@ function createBodyComponents(t) {
           <PostCarousel
             images={images}
             caption={value.caption}
+            sizeStyle={imageSizeStyle(value.size)}
+            enlargeLabel={t("common.enlargeImage")}
+            closeLabel={t("common.close")}
             prevLabel={t("common.previousImage")}
             nextLabel={t("common.nextImage")}
             goToImageLabel={t("common.goToImage")}
@@ -87,6 +94,7 @@ function createBodyComponents(t) {
           <PostMosaic
             images={images}
             caption={value.caption}
+            sizeStyle={imageSizeStyle(value.size)}
             enlargeLabel={t("common.enlargeImage")}
             mosaicImageLabel={t("common.mosaicImage")}
             prevLabel={t("common.previousImage")}

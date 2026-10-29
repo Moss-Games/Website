@@ -18,6 +18,12 @@
   object-fit: cover;
 }
 
+.headerButton {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
 /* The body card floats up over the header's bottom edge on a rounded lip,
    rather than the header and body meeting on a hard straight line. */
 .headerWrap::after {

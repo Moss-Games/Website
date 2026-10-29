@@ -15,6 +15,7 @@ import styles from "./PostMosaic.module.css";
 export default function PostMosaic({
   images,
   caption,
+  sizeStyle,
   enlargeLabel = "Enlarge image",
   mosaicImageLabel = "Mosaic image",
   prevLabel = "Previous image",
@@ -32,7 +33,7 @@ export default function PostMosaic({
   }, [images.length]);
 
   return (
-    <figure className={styles.wrap}>
+    <figure className={styles.wrap} style={sizeStyle}>
       <div className={`${styles.grid} ${styles[`count${images.length}`]}`}>
         {images.map((image, index) => (
           <button
@@ -56,7 +57,7 @@ export default function PostMosaic({
       {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
 
       <Lightbox
-        images={images.map((image) => image.src)}
+        images={images.map((image) => image.fullSrc || image.src)}
         alts={images.map((image) => image.alt)}
         openIndex={openIndex}
         onClose={close}

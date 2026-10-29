@@ -17,6 +17,16 @@
 
 .fullImage {
   object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.zoomable {
+  cursor: zoom-in;
+}
+
+.zoomed {
+  cursor: zoom-out;
+  overflow: hidden;
 }
 
 .close {

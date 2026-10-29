@@ -21,6 +21,8 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
+  /* Capped so it doesn't swallow the whole screen on big (4K) monitors. */
+  max-width: 64rem;
 }
 
 /* The cropped frame every slide fills. One fixed ratio at every width,

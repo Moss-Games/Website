@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { altField } from "./altField";
+import { sizeField } from "./sizeField";
 
 // Replaces the old public/games/<Name>/*.txt file-per-field convention (see
 // docs/GAMES.md, docs/DECISIONS.md 2026-09-06). A single `storeUrl` field
@@ -34,6 +35,7 @@ export const gameType = defineType({
           fields: [
             altField,
             defineField({ name: "caption", type: "string", title: "Caption (optional)" }),
+            sizeField,
           ],
         },
       ],

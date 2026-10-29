@@ -7,6 +7,8 @@
 .gamesFrame {
   container-type: inline-size;
   width: 100%;
+  /* Same cap as FeaturedNews's carousel, so the two stay lined up. */
+  max-width: 64rem;
 }
 
 .gamesRow {

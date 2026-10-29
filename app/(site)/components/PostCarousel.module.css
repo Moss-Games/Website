@@ -28,6 +28,18 @@
   object-fit: cover;
 }
 
+/* Transparent click target over each slide (under the arrows, z-index 1). */
+.zoomButton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  appearance: none;
+}
+
 .nav {
   position: absolute;
   top: 50%;

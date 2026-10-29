@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { altField } from "./altField";
+import { sizeField } from "./sizeField";
 
 export const postType = defineType({
   name: "post",
@@ -31,6 +32,7 @@ export const postType = defineType({
           fields: [
             altField,
             defineField({ name: "caption", type: "string", title: "Caption (optional)" }),
+            sizeField,
           ],
         },
         {
@@ -51,6 +53,7 @@ export const postType = defineType({
               validation: (rule) => rule.min(2).error("A carousel needs at least 2 images — use a standalone image block for just one."),
             }),
             defineField({ name: "caption", type: "string", title: "Caption (optional)", description: "Shown once below the whole carousel." }),
+            sizeField,
           ],
           preview: {
             select: { images: "images" },
@@ -78,6 +81,7 @@ export const postType = defineType({
               validation: (rule) => rule.min(1).max(4).error("A mosaic takes 1 to 4 images — the grid adapts to however many you add."),
             }),
             defineField({ name: "caption", type: "string", title: "Caption (optional)", description: "Shown once below the whole mosaic." }),
+            sizeField,
           ],
           preview: {
             select: { images: "images" },
