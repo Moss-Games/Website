@@ -112,3 +112,11 @@
 .secondary:hover {
   color: #52525b;
 }
+
+/* app/(site)/error.js renders .primary on a <button> (its "Try again"),
+   not a <Link>: drop the browser's default button chrome. */
+button.primary {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}

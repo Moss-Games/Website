@@ -1136,3 +1136,22 @@ since renaming those is a bigger migration with no user-facing benefit on its ow
 Also widened the listing page (`max-width: 72rem` → `96rem`) so 3 of the large (28rem)
 `GameCard`s fit per row instead of 2, before the existing `flex-wrap` drops to 2 then 1 on
 narrower viewports.
+
+## 2026-11-14 — Retry Sanity fetches + site error boundary
+
+The user reported `/news/salon-du-jeu-video-toulousain` sometimes showing Next's bare black
+"This page couldn't load / A server error occurred" screen, fixed by a reload. Every public
+page reads Sanity live (`useCdn: false`) and the locale cookie makes those pages dynamic, so
+a single transient Sanity failure (timeout, 5xx, 429, cold function with no data cache) threw
+straight out of the page with no error boundary. Root cause not confirmed from Vercel logs
+(not reachable from the agent's environment): look up the digest in Vercel → Logs if it
+happens again.
+
+- `sanity/lib/fetch.js`: `sanityFetch()` wraps `client.fetch` with up to 3 attempts and a
+  short backoff, failing fast on non-429 4xx (real bugs). `lib/news.js` and `lib/games.js`
+  use it.
+- `app/(site)/error.js`: site-styled error page (reuses the 404's CSS), EN/FR strings under
+  `serverError` in `lib/i18n/translations.js`, "Try again" calls Next 16's `retry()` (named
+  `reset` in older Next versions), digest shown for log lookup.
+- Not done (left to the user): switching the public client to `useCdn: true`, which would
+  further cut live API calls but changes content freshness.
